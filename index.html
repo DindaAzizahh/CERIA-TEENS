@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CERIA-Teens Prototype - Android Immersive Experience</title>
+  <!-- Google Fonts: Roboto & Outfit for Material Design 3 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <!-- FontAwesome Icons for Android Status Bar & General UI -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Custom CSS stylesheet -->
+  <link rel="stylesheet" href="index.css">
+</head>
+<body>
+
+  <!-- Simulation Control Panel (Outside phone screen, visible on desktop, toggleable on mobile) -->
+  <div class="simulation-controls" id="simulationControls">
+    <div class="controls-header">
+      <h3><i class="fa-solid fa-gamepad"></i> Simulator Panel</h3>
+      <button class="toggle-controls-btn" id="toggleControlsBtn"><i class="fa-solid fa-chevron-down"></i></button>
+    </div>
+    <div class="controls-body" id="controlsBody">
+      <div class="control-group">
+        <label>Simulation Actions</label>
+        <button class="btn btn-control primary-btn" id="btnSimulateNotification"><i class="fa-solid fa-bell"></i> Trigger System Notification</button>
+      </div>
+      <div class="control-group">
+        <label>Menstrual Cycle State</label>
+        <button class="btn btn-control accent-btn" id="btnTogglePeriodState"><i class="fa-solid fa-droplet"></i> Force Menstruation Mode</button>
+      </div>
+      <div class="control-group">
+        <label>Coins & Gamification</label>
+        <div class="inline-buttons">
+          <button class="btn btn-control-sm" id="btnAddCoins"><i class="fa-solid fa-coins"></i> +500 Coins</button>
+          <button class="btn btn-control-sm" id="btnResetCoins"><i class="fa-solid fa-rotate-left"></i> Reset (4,800)</button>
+        </div>
+      </div>
+      <div class="control-group">
+        <label>System Time Simulation</label>
+        <div class="inline-buttons">
+          <button class="btn btn-control-sm" id="btnTimeMorning"><i class="fa-solid fa-sun"></i> 09:00</button>
+          <button class="btn btn-control-sm" id="btnTimeAfternoon"><i class="fa-solid fa-cloud-sun"></i> 13:00</button>
+          <button class="btn btn-control-sm" id="btnTimeNight"><i class="fa-solid fa-moon"></i> 19:00</button>
+        </div>
+      </div>
+      <div class="control-notes">
+        <small>*Gunakan panel ini untuk menguji notifikasi overlay Android dan perpindahan mode secara cepat.*</small>
+      </div>
+    </div>
+  </div>
+
+  <!-- The Android Device Frame Wrapper -->
+  <div class="android-device" id="androidDevice">
+    <div class="device-notch"></div>
+    <div class="device-speaker"></div>
+    
+    <!-- Android OS Screen Viewport -->
+    <div class="device-screen" id="deviceScreen">
+
+      <!-- ========================================== -->
+      <!-- ANDROID SYSTEM STATUS BAR                  -->
+      <!-- ========================================== -->
+      <div class="android-status-bar" id="statusBar">
+        <div class="status-left">
+          <span class="status-time" id="statusClock">14:32</span>
+          <span class="status-notifications" id="statusNotificationBadge">
+            <i class="fa-solid fa-comment-medical text-primary" style="font-size: 10px;"></i>
+          </span>
+        </div>
+        <div class="status-right">
+          <i class="fa-solid fa-wifi"></i>
+          <i class="fa-solid fa-signal"></i>
+          <span class="status-battery"><i class="fa-solid fa-battery-three-quarters"></i> 84%</span>
+        </div>
+      </div>
+
+      <!-- ========================================== -->
+      <!-- ANDROID SYSTEM NOTIFICATION OVERLAY        -->
+      <!-- ========================================== -->
+      <div class="android-notification-overlay" id="notificationOverlay">
+        <div class="notification-card">
+          <div class="notification-header">
+            <div class="notification-app-info">
+              <img src="assets/app_logo.jpg" alt="CERIA-Teens Logo" class="notification-app-logo">
+              <span class="notification-app-name">CERIA-Teens</span>
+            </div>
+            <div class="notification-time-meta">
+              <span id="notificationTimestamp">Baru saja</span>
+              <i class="fa-solid fa-chevron-down"></i>
+            </div>
+          </div>
+          <div class="notification-body">
+            <h4 class="notification-title">CERIA-Teens Reminder</h4>
+            <p class="notification-text">Saatnya minum Tablet Tambah Darah (TTD)! Jangan lupa menjaga kesehatanmu 💜</p>
+          </div>
+          <div class="notification-actions">
+            <button class="notification-btn secondary" id="btnNotificationLater">Ingatkan Nanti</button>
+            <button class="notification-btn primary" id="btnNotificationDrink">Saya Sudah Minum TTD</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========================================== -->
+      <!-- ANDROID HOME LAUNCHER (SIMULATED OS)       -->
+      <!-- ========================================== -->
+      <div class="screen active" id="screenLauncher">
+        <div class="launcher-widgets">
+          <div class="clock-widget">
+            <h1 id="widgetClock">14:32</h1>
+            <p id="widgetDate">Kamis, 9 Juli 2026</p>
+          </div>
+        </div>
+        
+        <div class="launcher-grid">
+          <!-- CERIA-Teens Application Icon -->
+          <div class="launcher-app" id="launchCeriaLink">
+            <div class="launcher-app-icon glow-effect">
+              <img src="assets/app_logo.jpg" alt="CERIA-Teens Logo" class="launcher-logo-img">
+            </div>
+            <span class="launcher-app-label">CERIA-Teens</span>
+          </div>
+          
+          <!-- Standard Mock Icons -->
+          <div class="launcher-app">
+            <div class="launcher-app-icon mock-icon icon-phone"><i class="fa-solid fa-phone"></i></div>
+            <span class="launcher-app-label">Telepon</span>
+          </div>
+          <div class="launcher-app">
+            <div class="launcher-app-icon mock-icon icon-messages"><i class="fa-solid fa-comment-sms"></i></div>
+            <span class="launcher-app-label">Pesan</span>
+          </div>
+          <div class="launcher-app">
+            <div class="launcher-app-icon mock-icon icon-chrome"><i class="fa-brands fa-chrome"></i></div>
+            <span class="launcher-app-label">Chrome</span>
+          </div>
+          <div class="launcher-app">
+            <div class="launcher-app-icon mock-icon icon-camera"><i class="fa-solid fa-camera"></i></div>
+            <span class="launcher-app-label">Kamera</span>
+          </div>
+          <div class="launcher-app">
+            <div class="launcher-app-icon mock-icon icon-playstore"><i class="fa-brands fa-google-play"></i></div>
+            <span class="launcher-app-label">Play Store</span>
+          </div>
+        </div>
+
+        <div class="launcher-dock">
+          <div class="launcher-dock-icon"><i class="fa-solid fa-phone"></i></div>
+          <div class="launcher-dock-icon"><i class="fa-solid fa-comment-sms"></i></div>
+          <div class="launcher-dock-icon"><i class="fa-brands fa-chrome"></i></div>
+          <div class="launcher-dock-icon" id="launchCeriaLinkDock">
+            <img src="assets/app_logo.jpg" alt="CERIA-Teens Logo" class="launcher-logo-img-dock">
+          </div>
+        </div>
+      </div>
+
+      <!-- ========================================== -->
+      <!-- CERIA-Teens SPLASH SCREEN                   -->
+      <!-- ========================================== -->
+      <div class="screen" id="screenSplash">
+        <div class="splash-content">
+          <div class="splash-logo-container">
+            <img src="assets/app_logo.jpg" alt="CERIA-Teens Logo" class="splash-logo">
+          </div>
+          <h1 class="splash-title">CERIA-Teens</h1>
+          <p class="splash-tagline">Cerdas, Sehat, Bebas Anemia</p>
+          
+          <div class="splash-loader">
+            <div class="loader-bar"></div>
+          </div>
+        </div>
+        <div class="splash-footer">
+          <p>Kementerian Kesehatan Republik Indonesia</p>
+        </div>
+      </div>
+
+      <!-- ========================================== -->
+      <!-- USER ONBOARDING FLOW                       -->
+      <!-- ========================================== -->
+      <div class="screen" id="screenOnboarding">
+        <div class="onboarding-container">
+          <!-- Step Indicators -->
+          <div class="onboarding-steps-header">
+            <span class="step-dot active" data-step="1"></span>
+            <span class="step-dot" data-step="2"></span>
+            <span class="step-dot" data-step="3"></span>
+          </div>
+
+          <!-- Step 1: Profil Siswi -->
+          <div class="onboarding-step active" id="onboardingStep1">
+            <div class="onboarding-illustration">
+              <img src="assets/sarah_profile.jpg" alt="Sarah Profile" class="onboarding-avatar">
+            </div>
+            <h2>Selamat Datang!</h2>
+            <p>Yuk lengkapi profil kesehatanmu untuk memantau konsumsi Tablet Tambah Darah (TTD) secara personal.</p>
+            
+            <div class="form-group">
+              <label for="inputName">Nama Lengkap</label>
+              <input type="text" id="inputName" class="form-control" value="Sarah" placeholder="Masukkan nama lengkapmu">
+            </div>
+            <div class="form-row">
+              <div class="form-group col-6">
+                <label for="inputAge">Umur (Tahun)</label>
+                <input type="number" id="inputAge" class="form-control" value="16">
+              </div>
+              <div class="form-group col-6">
+                <label for="inputDOB">Tanggal Lahir</label>
+                <input type="date" id="inputDOB" class="form-control" value="2010-04-12">
+              </div>
+            </div>
+            
+            <button class="btn btn-primary btn-block onboarding-next-btn" data-next="2">Lanjut <i class="fa-solid fa-arrow-right"></i></button>
+          </div>
+
+          <!-- Step 2: Informasi Sekolah -->
+          <div class="onboarding-step" id="onboardingStep2">
+            <h2>Detail Sekolah</h2>
+            <p>CERIA-Teens terhubung dengan program pencegahan anemia di sekolahmu.</p>
+            
+            <div class="form-group">
+              <label for="inputSchool">Sekolah</label>
+              <input type="text" id="inputSchool" class="form-control" value="SMA Negeri 1" placeholder="Nama sekolahmu">
+            </div>
+            <div class="form-group">
+              <label for="inputGrade">Kelas / Tingkat</label>
+              <input type="text" id="inputGrade" class="form-control" value="XI - MIPA 2" placeholder="Contoh: X - A, XI - IPS 1">
+            </div>
+            <div class="form-row">
+              <div class="form-group col-6">
+                <label for="inputHeight">Tinggi Badan (cm)</label>
+                <input type="number" id="inputHeight" class="form-control" placeholder="Opsional" value="158">
+              </div>
+              <div class="form-group col-6">
+                <label for="inputWeight">Berat Badan (kg)</label>
+                <input type="number" id="inputWeight" class="form-control" placeholder="Opsional" value="49">
+              </div>
+            </div>
+
+            <div class="onboarding-buttons">
+              <button class="btn btn-outline onboarding-prev-btn" data-prev="1"><i class="fa-solid fa-arrow-left"></i> Kembali</button>
+              <button class="btn btn-primary onboarding-next-btn" data-next="3">Lanjut <i class="fa-solid fa-arrow-right"></i></button>
+            </div>
+          </div>
+
+          <!-- Step 3: Siklus Menstruasi -->
+          <div class="onboarding-step" id="onboardingStep3">
+            <h2>Siklus Menstruasimu</h2>
+            <p>Guna menyesuaikan jadwal pengingat TTD, masukkan informasi siklus haid terakhirmu.</p>
+            
+            <div class="form-group">
+              <label for="inputLastPeriod">Tanggal Hari Pertama Haid Terakhir</label>
+              <input type="date" id="inputLastPeriod" class="form-control" value="2026-06-25">
+            </div>
+            <div class="form-group">
+              <label for="inputCycleLength">Rata-rata Panjang Siklus (Hari)</label>
+              <input type="number" id="inputCycleLength" class="form-control" value="28">
+            </div>
+            <div class="form-group">
+              <label for="inputReminderTime">Waktu Pengingat Pilihan (Opsional)</label>
+              <input type="time" id="inputReminderTime" class="form-control" value="16:00">
+            </div>
+
+            <div class="onboarding-buttons">
+              <button class="btn btn-outline onboarding-prev-btn" data-prev="2"><i class="fa-solid fa-arrow-left"></i> Kembali</button>
+              <button class="btn btn-primary" id="btnFinishOnboarding">Mulai Aplikasi <i class="fa-solid fa-circle-check"></i></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========================================== -->
+      <!-- MAIN APP CONTAINER (SHELL WITH TAB NAVIGATION) -->
+      <!-- ========================================== -->
+      <div class="screen" id="screenMainApp">
+        
+        <!-- TOP APP BAR -->
+        <header class="app-header">
+          <div class="header-left">
+            <button class="header-action-btn" id="btnHeaderBack" style="display: none;">
+              <i class="fa-solid fa-arrow-left"></i>
+            </button>
+            <!-- Logo inside App Bar -->
+            <div class="header-logo-brand" id="headerLogoBrand">
+              <img src="assets/app_logo.jpg" alt="CERIA-Teens Logo" class="header-logo-img">
+              <span class="header-title" id="headerTitle">CERIA-Teens</span>
+            </div>
+          </div>
+          <div class="header-right">
+            <!-- User Profile Avatar in Header -->
+            <div class="header-profile" id="btnHeaderProfile">
+              <img src="assets/sarah_profile.jpg" alt="Sarah Profile" class="header-avatar-img">
+              <span class="user-status-dot active"></span>
+            </div>
+          </div>
+        </header>
+
+        <!-- MAIN SCROLLABLE APP CONTENT VIEWPORT -->
+        <main class="app-content-viewport" id="appContentViewport">
+
+          <!-- ========================================== -->
+          <!-- TAB 1: HOME DASHBOARD                      -->
+          <!-- ========================================== -->
+          <section class="tab-content active" id="tabHome">
+            <div class="dashboard-welcome">
+              <div class="welcome-text">
+                <h2>Hai, <span class="username-placeholder">Sarah</span> 👋</h2>
+                <p>Bagaimana kabarmu hari ini? Yuk, cegah anemia!</p>
+              </div>
+              <div class="badge-status-card ripple-container" id="badgeCard">
+                <div class="badge-icon-wrap" id="dashboardBadgeIcon">🌱</div>
+                <div class="badge-info">
+                  <span class="badge-label">Badge Saat Ini</span>
+                  <h4 class="badge-name" id="dashboardBadgeName">Langkah Awal</h4>
+                </div>
+              </div>
+            </div>
+
+            <!-- Real-time Stats Quick Panel -->
+            <div class="stats-row">
+              <div class="stat-card">
+                <div class="stat-icon coins-icon"><i class="fa-solid fa-coins"></i></div>
+                <div class="stat-val" id="valCoins">4,800</div>
+                <div class="stat-label">Ceria Coins</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-icon compliance-icon"><i class="fa-solid fa-percentage"></i></div>
+                <div class="stat-val" id="valAdherence">75%</div>
+                <div class="stat-label">Kepatuhan TTD</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-icon streak-icon"><i class="fa-solid fa-fire"></i></div>
+                <div class="stat-val" id="valStreak">5 Hari</div>
+                <div class="stat-label">Streak Minum</div>
+              </div>
+            </div>
+
+            <!-- Menstrual status alert -->
+            <div class="menstrual-status-alert alert-pink" id="menstrualStatusBanner">
+              <div class="alert-icon"><i class="fa-solid fa-circle-info"></i></div>
+              <div class="alert-body">
+                <strong>Mode Pengingat: Mingguan</strong>
+                <p>Kamu sedang di luar siklus menstruasi. Pengingat TTD aktif seminggu sekali.</p>
+              </div>
+            </div>
+
+            <!-- Reminder Status Card -->
+            <div class="reminder-focus-card" id="reminderFocusCard">
+              <div class="card-glow"></div>
+              <div class="reminder-card-header">
+                <h3><i class="fa-regular fa-bell"></i> Jadwal Minum TTD Hari Ini</h3>
+                <span class="reminder-badge" id="reminderBadgeStatus">Belum Minum</span>
+              </div>
+              <div class="reminder-card-body">
+                <p class="reminder-time-label" id="reminderTargetTime">Jadwal berikutnya: Rabu pukul 16:00 WIB</p>
+                <div class="reminder-schedule-track" id="reminderScheduleTrack">
+                  <!-- Timeslots appear here dynamically -->
+                </div>
+              </div>
+              <div class="reminder-card-footer">
+                <button class="btn btn-primary btn-block" id="btnConfirmTTDManual">
+                  <i class="fa-solid fa-circle-check"></i> Konfirmasi Minum TTD Hari Ini
+                </button>
+              </div>
+            </div>
+
+            <!-- Quick Action Cards Grid -->
+            <div class="action-grid-title">Aktivitas Sehat</div>
+            <div class="action-grid">
+              <div class="action-item ripple" id="actionQuiz">
+                <div class="action-badge-reward">+50 Coins</div>
+                <div class="action-icon bg-blue"><i class="fa-solid fa-graduation-cap"></i></div>
+                <h4>Kuis Edukasi</h4>
+                <p>Tes pengetahuan anemia</p>
+              </div>
+              <div class="action-item ripple" id="actionHbScreen">
+                <div class="action-badge-reward">+50 Coins</div>
+                <div class="action-icon bg-green"><i class="fa-solid fa-droplet"></i></div>
+                <h4>Skrining Hb</h4>
+                <p>Input hasil kadar Hb</p>
+              </div>
+              <div class="action-item ripple" id="actionAiConsult">
+                <div class="action-icon bg-purple"><i class="fa-solid fa-robot"></i></div>
+                <h4>Konsultasi AI</h4>
+                <p>Tanya dokter pintar AI</p>
+              </div>
+              <div class="action-item ripple" id="actionRedeem">
+                <div class="action-icon bg-orange"><i class="fa-solid fa-gift"></i></div>
+                <h4>Tukar Koin</h4>
+                <p>Tukar paket suplemen</p>
+              </div>
+            </div>
+
+            <!-- Posyandu & School Leaderboard Section -->
+            <div class="section-title">Informasi Wilayah Binaan</div>
+            <div class="posyandu-card">
+              <div class="posyandu-header">
+                <span><i class="fa-solid fa-house-medical text-primary"></i> Posyandu Binaan Anda</span>
+                <span class="posyandu-badge">Sektor I</span>
+              </div>
+              <div class="posyandu-body">
+                <h4 id="posyanduName">Posyandu Dahlia Indah</h4>
+                <p class="posyandu-address"><i class="fa-solid fa-map-marker-alt"></i> Balai Desa RT 03/RW 01, Kec. Ceria Sehat</p>
+                <p class="posyandu-meta">Bidan Pembina: <strong id="posyanduBidan">Bidan Ayu Wandira, A.Md.Keb</strong></p>
+                <p class="posyandu-schedule"><i class="fa-regular fa-calendar-check"></i> Jadwal: Rabu ke-2 setiap bulan (08:30 - 11:30 WIB)</p>
+              </div>
+            </div>
+
+            <div class="leaderboard-card">
+              <div class="leaderboard-header">
+                <h3><i class="fa-solid fa-trophy text-warning"></i> Peringkat Kepatuhan Sekolah</h3>
+                <span class="leaderboard-subtitle" id="leaderboardDistrict">Kec. Ceria Sehat</span>
+              </div>
+              <div class="leaderboard-list" id="schoolLeaderboardList">
+                <!-- Will render dynamically in JS -->
+              </div>
+            </div>
+
+            <!-- Tips & Education Section -->
+            <div class="education-header">
+              <h3>Tips Kesehatan Remaja</h3>
+              <a href="#" id="viewAllQuizBtn">Lihat Semua Kuis</a>
+            </div>
+            <div class="tips-carousel">
+              <div class="tips-card">
+                <div class="tips-badge">Nutrisi</div>
+                <h4>Mengapa zat besi penting saat haid?</h4>
+                <p>Saat menstruasi, tubuh kehilangan banyak darah. Mengonsumsi TTD mengganti zat besi yang hilang dan mencegah lesu...</p>
+                <div class="tips-footer">
+                  <span>Membaca 2 menit</span>
+                  <i class="fa-solid fa-arrow-right"></i>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ========================================== -->
+          <!-- TAB 2: MENSTRUAL TRACKER                  -->
+          <!-- ========================================== -->
+          <section class="tab-content" id="tabTracker">
+            <div class="tracker-header-card">
+              <div class="header-card-main">
+                <div class="header-card-left">
+                  <span class="period-subtitle">Siklus Menstruasi</span>
+                  <h2 id="trackerDayCounter">Hari Ke-15</h2>
+                  <p class="period-prediction" id="trackerPrediction">Menstruasi berikutnya diprediksi: 23 Juli (14 hari lagi)</p>
+                </div>
+                <div class="header-card-right">
+                  <div class="cycle-progress-ring">
+                    <svg viewBox="0 0 100 100">
+                      <circle cx="50" cy="50" r="40" stroke="#FFE0E9" stroke-width="8" fill="transparent"/>
+                      <circle id="cycleProgressCircle" cx="50" cy="50" r="40" stroke="#FF4081" stroke-width="8" fill="transparent" stroke-dasharray="251.2" stroke-dashoffset="125"/>
+                    </svg>
+                    <div class="progress-ring-text">
+                      <strong id="ringDayVal">15</strong>
+                      <span>Hari</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="header-card-actions">
+                <button class="btn btn-period-action active-period" id="btnLogPeriodToggle">
+                  <i class="fa-solid fa-droplet"></i> <span id="periodToggleLabel">Mulai Menstruasi (Hari 1)</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Calendar Strip -->
+            <div class="calendar-strip">
+              <div class="calendar-month">Juli 2026</div>
+              <div class="calendar-days-row" id="calendarDaysRow">
+                <!-- Days will render dynamically -->
+              </div>
+            </div>
+
+            <!-- Period Health Metrics Logger -->
+            <div class="section-title">Catat Gejala Harian</div>
+            <div class="symptom-card">
+              <!-- Symptom Selector -->
+              <div class="symptom-section">
+                <h5>Gejala Fisik</h5>
+                <div class="chip-group" id="groupSymptoms">
+                  <div class="chip" data-val="kram">Kram Perut</div>
+                  <div class="chip" data-val="pusing">Pusing</div>
+                  <div class="chip" data-val="lelah">Lemas/Lelah</div>
+                  <div class="chip" data-val="mual">Mual</div>
+                  <div class="chip" data-val="jerawat">Jerawat</div>
+                  <div class="chip" data-val="sehat">Bebas Gejala</div>
+                </div>
+              </div>
+
+              <!-- Mood Selector -->
+              <div class="symptom-section">
+                <h5>Suasana Hati (Mood)</h5>
+                <div class="mood-selector-row" id="groupMoods">
+                  <div class="mood-btn" data-val="senang" title="Senang">😊<br><small>Senang</small></div>
+                  <div class="mood-btn" data-val="biasa" title="Biasa">😐<br><small>Biasa</small></div>
+                  <div class="mood-btn" data-val="sensitif" title="Sensitif">😢<br><small>Sensitif</small></div>
+                  <div class="mood-btn" data-val="marah" title="Marah">😠<br><small>Kesal</small></div>
+                  <div class="mood-btn" data-val="lemas" title="Lemas">😴<br><small>Lemas</small></div>
+                </div>
+              </div>
+
+              <!-- Flow Intensity & Pain Slider -->
+              <div class="symptom-section">
+                <div class="slider-row">
+                  <div class="slider-col">
+                    <h5>Volume Darah (Flow)</h5>
+                    <div class="chip-group" id="groupFlow">
+                      <div class="chip" data-val="bersih">Tidak ada</div>
+                      <div class="chip" data-val="sedikit">Sedikit</div>
+                      <div class="chip" data-val="sedang">Sedang</div>
+                      <div class="chip" data-val="banyak">Banyak</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="slider-row" style="margin-top: 15px;">
+                  <div class="slider-col">
+                    <div class="slider-header">
+                      <h5>Tingkat Nyeri</h5>
+                      <span id="labelPainLevel">2 / 10</span>
+                    </div>
+                    <input type="range" id="sliderPain" min="0" max="10" value="2" class="form-range">
+                  </div>
+                </div>
+              </div>
+
+              <!-- Text Notes -->
+              <div class="symptom-section">
+                <h5>Catatan Tambahan</h5>
+                <textarea id="textTrackerNotes" class="form-control" rows="2" placeholder="Bagaimana perasaanmu hari ini? Catat di sini..."></textarea>
+              </div>
+
+              <button class="btn btn-accent btn-block" id="btnSaveSymptoms">
+                <i class="fa-solid fa-floppy-disk"></i> Simpan Catatan Harian
+              </button>
+            </div>
+
+            <!-- Menstrual Stats Summary -->
+            <div class="tracker-metrics-grid">
+              <div class="metric-info-card">
+                <span class="info-label">Menstruasi Terakhir</span>
+                <strong id="trackerLastPeriodDate">25 Juni 2026</strong>
+              </div>
+              <div class="metric-info-card">
+                <span class="info-label">Panjang Siklus</span>
+                <strong id="trackerCycleLengthText">28 Hari</strong>
+              </div>
+              <div class="metric-info-card">
+                <span class="info-label">Masa Subur (Fertile Window)</span>
+                <strong id="trackerFertileWindow">8 - 13 Juli 2026</strong>
+              </div>
+            </div>
+          </section>
+
+          <!-- ========================================== -->
+          <!-- TAB 3: AI CONSULTATION                     -->
+          <!-- ========================================== -->
+          <section class="tab-content" id="tabConsultation">
+            <!-- Medical Disclaimer Banner -->
+            <div class="disclaimer-banner">
+              <div class="disclaimer-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+              <div class="disclaimer-text">
+                <strong>Peringatan Medis:</strong> Asisten AI CERIA-Teens memberikan edukasi kesehatan umum, bukan pengganti diagnosis medis dokter.
+              </div>
+            </div>
+
+            <div class="chat-container">
+              <!-- Chat History View -->
+              <div class="chat-history" id="chatHistory">
+                <!-- Welcome greeting -->
+                <div class="chat-message assistant">
+                  <div class="chat-avatar">
+                    <img src="assets/app_logo.jpg" alt="CERIA-Teens Logo" class="chat-assistant-logo">
+                  </div>
+                  <div class="message-bubble-wrapper">
+                    <div class="message-bubble">
+                      Halo <span class="username-placeholder">Sarah</span>! Saya asisten kesehatan AI CERIA-Teens. Ada yang bisa saya bantu terkait konsumsi TTD, siklus haid, atau nutrisi pencegah anemia hari ini? 💜
+                    </div>
+                    <span class="message-time">14:32</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Suggested prompt chips -->
+              <div class="suggested-prompts-container">
+                <div class="suggested-prompts" id="suggestedPrompts">
+                  <div class="prompt-chip">Kenapa TTD bisa memicu mual?</div>
+                  <div class="prompt-chip">Apa saja makanan kaya zat besi?</div>
+                  <div class="prompt-chip">Normalkah kram perut saat haid?</div>
+                  <div class="prompt-chip">Mengapa remaja putri rentan anemia?</div>
+                </div>
+              </div>
+
+              <!-- Chat Input Bar -->
+              <div class="chat-input-bar">
+                <!-- Upload button -->
+                <label for="chatAttachImage" class="chat-action-btn" title="Lampirkan Gambar">
+                  <i class="fa-regular fa-image"></i>
+                  <input type="file" id="chatAttachImage" accept="image/*" style="display: none;">
+                </label>
+                
+                <input type="text" id="chatInputMessage" placeholder="Ketik pertanyaan kesehatanmu..." autocomplete="off">
+                
+                <!-- Voice button -->
+                <button class="chat-action-btn" id="chatVoiceInput" title="Input Suara">
+                  <i class="fa-solid fa-microphone"></i>
+                </button>
+                
+                <!-- Send button -->
+                <button class="chat-send-btn" id="chatBtnSend">
+                  <i class="fa-solid fa-paper-plane"></i>
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- ========================================== -->
+          <!-- TAB 4: HB REPORT                          -->
+          <!-- ========================================== -->
+          <section class="tab-content" id="tabReport">
+            <div class="report-hb-overview">
+              <div class="overview-left">
+                <span class="overview-label">Kadar Hb Terakhir</span>
+                <div class="hb-value-container">
+                  <h1 id="reportHbValue">11.8</h1>
+                  <span class="hb-unit">g/dL</span>
+                </div>
+                <p class="hb-date-label" id="reportHbDate">Diperiksa pada: 1 Juli 2026</p>
+              </div>
+              <div class="overview-right">
+                <span class="overview-label">Kategori Risiko</span>
+                <div class="risk-badge risk-warning" id="reportHbRiskBadge">Anemia Ringan</div>
+              </div>
+            </div>
+
+            <!-- Personalized Recommendation Card -->
+            <div class="recommendation-card" id="hbRecommendationCard">
+              <h5><i class="fa-solid fa-heart-pulse text-pink"></i> Rekomendasi Pribadi</h5>
+              <p id="hbRecommendationText">Kadar Hb kamu berada di bawah 12 g/dL (ambang batas normal remaja putri). Direkomendasikan untuk rutin minum TTD sesuai jadwal dan meningkatkan konsumsi protein hewani, bayam, serta buah kaya Vitamin C.</p>
+            </div>
+
+            <!-- Hb History Graph Mockup -->
+            <div class="section-title">Grafik Perkembangan Kadar Hb</div>
+            <div class="graph-card">
+              <div class="graph-y-axis">
+                <span>14.0</span>
+                <span>12.0</span>
+                <span>10.0</span>
+                <span>8.0</span>
+              </div>
+              <div class="graph-container">
+                <!-- Threshold line (12 g/dL) -->
+                <div class="graph-threshold-line" style="bottom: 60%">
+                  <span>Batas Normal (12.0)</span>
+                </div>
+                <!-- Data Points & Bar Chart Mock -->
+                <div class="graph-bars-row" id="hbGraphBars">
+                  <div class="graph-bar-item">
+                    <div class="bar-value" style="height: 52%;">
+                      <span class="bar-val-label">10.4</span>
+                    </div>
+                    <span class="bar-date">Apr 26</span>
+                  </div>
+                  <div class="graph-bar-item">
+                    <div class="bar-value" style="height: 56%;">
+                      <span class="bar-val-label">11.2</span>
+                    </div>
+                    <span class="bar-date">Mei 26</span>
+                  </div>
+                  <div class="graph-bar-item">
+                    <div class="bar-value warning" style="height: 59%;">
+                      <span class="bar-val-label">11.8</span>
+                    </div>
+                    <span class="bar-date">1 Jul</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Submit New Hb Screening -->
+            <div class="section-title">Catat Hasil Skrining Hb Baru</div>
+            <div class="symptom-card">
+              <p style="font-size: 13px; color: #666; margin-bottom: 15px;">Dapatkan <strong>+50 CERIA Coins</strong> setiap kali mengunggah hasil pemeriksaan Hb terbaru.</p>
+              <div class="form-group">
+                <label for="inputHbLevel">Kadar Hemoglobin (g/dL)</label>
+                <input type="number" step="0.1" id="inputHbLevel" class="form-control" placeholder="Contoh: 12.4" min="5" max="25">
+              </div>
+              <div class="form-group">
+                <label for="inputHbSource">Tempat Pemeriksaan</label>
+                <select id="inputHbSource" class="form-control">
+                  <option value="Puskesmas">Puskesmas</option>
+                  <option value="Sekolah">Skrining Rutin Sekolah</option>
+                  <option value="Mandiri">Laboratorium Mandiri</option>
+                </select>
+              </div>
+              <button class="btn btn-green btn-block" id="btnSubmitHb">
+                <i class="fa-solid fa-cloud-arrow-up"></i> Kirim Hasil Skrining Hb (+50 Coins)
+              </button>
+            </div>
+          </section>
+
+          <!-- ========================================== -->
+          <!-- TAB 5: REWARDS CATALOG                    -->
+          <!-- ========================================== -->
+          <section class="tab-content" id="tabRewards">
+            <div class="rewards-balance-header">
+              <div class="rewards-balance-left">
+                <span>Koin CERIA Tersedia</span>
+                <div class="coin-display">
+                  <i class="fa-solid fa-coins"></i>
+                  <h2 id="rewardsCoinVal">4,800</h2>
+                </div>
+              </div>
+              <div class="rewards-balance-right">
+                <button class="btn btn-outline-light btn-sm" id="btnViewVouchersList">Voucher Saya (<span id="voucherCount">0</span>)</button>
+              </div>
+            </div>
+
+            <div class="section-title">Pilihan Paket Suplemen</div>
+            
+            <div class="rewards-catalog-list">
+              <!-- Reward Package 1 -->
+              <div class="reward-card" id="rewardCard1">
+                <div class="reward-img-container">
+                  <img src="assets/sangobion_package.jpg" alt="Vitamin C + Sangobion Package" class="reward-img">
+                  <div class="reward-cost-badge"><i class="fa-solid fa-coins"></i> 5.000 Coins</div>
+                </div>
+                <div class="reward-info">
+                  <h3>Vitamin C + Sangobion Gummy</h3>
+                  <p class="reward-desc">Paket suplemen berisi Vitamin C dan Sangobion Gummy untuk membantu penyerapan zat besi dan melengkapi kebutuhan zat besi harian.</p>
+                  <button class="btn btn-orange btn-block btn-redeem" data-pkg="1" disabled>
+                    <i class="fa-solid fa-gift"></i> Tukar Paket Suplemen
+                  </button>
+                </div>
+              </div>
+
+              <!-- Reward Package 2 -->
+              <div class="reward-card" id="rewardCard2">
+                <div class="reward-img-container">
+                  <img src="assets/sakatonik_package.jpg" alt="Vitamin C + Sakatonik Package" class="reward-img">
+                  <div class="reward-cost-badge"><i class="fa-solid fa-coins"></i> 5.000 Coins</div>
+                </div>
+                <div class="reward-info">
+                  <h3>Vitamin C + Sakatonik Activ</h3>
+                  <p class="reward-desc">Paket suplemen berisi Vitamin C dan Sakatonik Activ Gummy untuk mendukung stamina fisik dan mempercepat penyerapan hemoglobin.</p>
+                  <button class="btn btn-orange btn-block btn-redeem" data-pkg="2" disabled>
+                    <i class="fa-solid fa-gift"></i> Tukar Paket Suplemen
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Catalog Rules Disclaimer -->
+            <div class="rewards-footer-note">
+              <i class="fa-solid fa-circle-exclamation"></i>
+              <p>Semua hadiah berupa paket suplemen dan hanya dapat ditukarkan di Puskesmas Terdekat dengan menunjukkan QR Code penukaran yang dihasilkan oleh aplikasi CERIA-Teens.</p>
+            </div>
+
+            <div class="coin-requirement-message text-center alert-orange" id="coinReqMessage" style="margin-top: 15px;">
+              <i class="fa-solid fa-lock"></i> Kumpulkan minimal 5000 CERIA Coins untuk menukarkan paket suplemen.
+            </div>
+          </section>
+
+          <!-- ========================================== -->
+          <!-- ADDITIONAL PAGES: QUIZ SCREEN              -->
+          <!-- ========================================== -->
+          <section class="tab-content" id="tabQuiz">
+            <div class="quiz-progress-bar">
+              <div class="quiz-progress-fill" id="quizProgressFill" style="width: 20%;"></div>
+            </div>
+            
+            <div class="quiz-header">
+              <span id="quizQuestionNumber">Pertanyaan 1 dari 5</span>
+              <span class="quiz-earn-badge"><i class="fa-solid fa-coins"></i> +10 Coins / Soal Benar</span>
+            </div>
+
+            <div class="quiz-card">
+              <h3 id="quizQuestionText">Seberapa sering remaja putri harus meminum Tablet Tambah Darah (TTD) di luar masa menstruasi?</h3>
+              <div class="quiz-options-list" id="quizOptionsList">
+                <!-- Render options here -->
+              </div>
+            </div>
+
+            <div class="quiz-feedback-box" id="quizFeedbackBox" style="display: none;">
+              <div class="feedback-icon" id="quizFeedbackIcon"></div>
+              <div class="feedback-text" id="quizFeedbackText">Tepat sekali!</div>
+            </div>
+
+            <button class="btn btn-primary btn-block" id="btnQuizNext" style="display: none;">
+              Pertanyaan Berikutnya <i class="fa-solid fa-chevron-right"></i>
+            </button>
+          </section>
+
+          <!-- ========================================== -->
+          <!-- ADDITIONAL PAGES: VOUCHER DETAILS & LIST   -->
+          <!-- ========================================== -->
+          <section class="tab-content" id="tabVouchersList">
+            <div class="section-title">Daftar Voucher Saya</div>
+            <div id="vouchersListContainer">
+              <p class="text-muted text-center" style="padding: 40px 0;">Kamu belum memiliki voucher penukaran aktif. Tukarkan 5000 Coins kamu di Tab Hadiah.</p>
+            </div>
+          </section>
+
+          <section class="tab-content" id="tabVoucherDetails">
+            <div class="voucher-ticket">
+              <div class="ticket-header">
+                <h3>VOUCHER PENUKARAN</h3>
+                <div class="ticket-status-badge" id="voucherStatus">AKTIF</div>
+              </div>
+              <div class="ticket-body">
+                <div class="ticket-qr-container">
+                  <!-- Vector generated QR code will go here -->
+                  <div id="voucherQrCode"></div>
+                </div>
+                <h4 id="voucherPackageName">Vitamin C + Sangobion Gummy</h4>
+                
+                <div class="ticket-details-grid">
+                  <div class="ticket-detail">
+                    <span>ID Penukaran</span>
+                    <strong id="voucherId">CR-938201</strong>
+                  </div>
+                  <div class="ticket-detail">
+                    <span>Tanggal Terbit</span>
+                    <strong id="voucherIssueDate">09/07/2026</strong>
+                  </div>
+                  <div class="ticket-detail">
+                    <span>Berlaku Hingga</span>
+                    <strong id="voucherExpiryDate">16/07/2026</strong>
+                  </div>
+                </div>
+              </div>
+              <div class="ticket-divider"></div>
+              <div class="ticket-footer">
+                <p>Tunjukkan QR Code ini kepada petugas di Puskesmas Terdekat untuk mengambil paket suplemen. Voucher berlaku selama 7 hari sejak diterbitkan.</p>
+              </div>
+            </div>
+            
+            <button class="btn btn-outline btn-block" id="btnScanVoucherSimulator" style="margin-top: 20px;">
+              <i class="fa-solid fa-qrcode"></i> Simulasikan Scan oleh Petugas Puskesmas
+            </button>
+          </section>
+
+        </main>
+
+        <!-- BOTTOM NAVIGATION BAR (MATERIAL DESIGN 3) -->
+        <nav class="app-bottom-nav">
+          <button class="nav-item active" data-tab="tabHome">
+            <i class="fa-solid fa-home"></i>
+            <span>Beranda</span>
+          </button>
+          <button class="nav-item" data-tab="tabTracker">
+            <i class="fa-solid fa-calendar-alt"></i>
+            <span>Siklus</span>
+          </button>
+          <button class="nav-item" data-tab="tabConsultation">
+            <i class="fa-solid fa-robot"></i>
+            <span>AI Konsul</span>
+          </button>
+          <button class="nav-item" data-tab="tabReport">
+            <i class="fa-solid fa-droplet"></i>
+            <span>Laporan Hb</span>
+          </button>
+          <button class="nav-item" data-tab="tabRewards">
+            <i class="fa-solid fa-gift"></i>
+            <span>Hadiah</span>
+          </button>
+        </nav>
+
+      </div> <!-- /screenMainApp -->
+
+      <!-- ========================================== -->
+      <!-- ANDROID SYSTEM NAVIGATION BAR (SOFTKEYS)   -->
+      <!-- ========================================== -->
+      <div class="android-nav-bar" id="navigationBar">
+        <button class="nav-key" id="keyBack" title="Back"><i class="fa-solid fa-chevron-left"></i></button>
+        <button class="nav-key" id="keyHome" title="Home"><i class="fa-regular fa-circle"></i></button>
+        <button class="nav-key" id="keyRecents" title="Recents"><i class="fa-solid fa-square"></i></button>
+      </div>
+
+    </div> <!-- /device-screen -->
+  </div> <!-- /android-device -->
+
+  <!-- SUCCESS POPUP / DIALOG -->
+  <div class="dialog-overlay" id="dialogOverlay">
+    <div class="dialog-card">
+      <div class="dialog-illustration" id="dialogIllustration">🎉</div>
+      <h3 class="dialog-title" id="dialogTitle">Sukses!</h3>
+      <p class="dialog-text" id="dialogText">Koin berhasil ditambahkan.</p>
+      <button class="btn btn-primary" id="btnDialogClose">Tutup</button>
+    </div>
+  </div>
+
+  <!-- FLOATING COIN ANIMATION CONTAINER -->
+  <div class="floating-coins-container" id="floatingCoinsContainer"></div>
+
+  <!-- JavaScript script files -->
+  <script src="index.js"></script>
+</body>
+</html>
